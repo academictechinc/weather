@@ -165,25 +165,34 @@
 
   /* ---------- wind ---------- */
   .wind-arrow{display:block;transform-origin:50% 50%;flex-shrink:0;}
-  .w-calm {color:var(--muted);}
-  .w-light{color:#8fb8c9;}
-  .w-mod  {color:var(--amber);}
-  .w-high {color:#ff7a59;}
+  .hour-card .wind-arrow{width:11px;height:11px;margin:0;}
+  .day-wind .wind-arrow{width:12px;height:12px;margin:0;}
+  .w-calm  {color:#6f7689; --wbg:transparent;              --wbd:transparent;}
+  .w-light {color:#4fd8c4; --wbg:rgba(79,216,196,0.13);   --wbd:rgba(79,216,196,0.28);}
+  .w-breezy{color:#f2a93b; --wbg:rgba(242,169,59,0.15);   --wbd:rgba(242,169,59,0.32);}
+  .w-windy {color:#ff8a4c; --wbg:rgba(255,138,76,0.18);   --wbd:rgba(255,138,76,0.40);}
+  .w-strong{color:#ff5f5f; --wbg:rgba(255,95,95,0.20);    --wbd:rgba(255,95,95,0.48);}
 
   .hr-wind{
-    display:flex;align-items:center;justify-content:center;gap:3px;
-    margin-top:7px;padding-top:6px;border-top:1px solid var(--line);
-    font-size:13px;font-weight:600;
+    display:inline-flex;align-items:center;justify-content:center;gap:2px;
+    margin-top:8px;padding:2px 6px;border-radius:8px;
+    background:var(--wbg);border:1px solid var(--wbd);
+    font-size:13px;font-weight:700;line-height:1.3;
   }
-  .hr-gust{font-size:10.5px;color:#ff7a59;margin-top:1px;letter-spacing:-0.2px;}
+  .hr-gust{font-size:10px;color:#ff8a4c;margin-top:3px;letter-spacing:-0.2px;}
 
   .day-wind{
     display:flex;align-items:center;gap:5px;flex-shrink:0;
-    min-width:74px;justify-content:flex-end;
+    min-width:78px;justify-content:flex-end;
   }
-  .dw-nums{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;}
-  .dw-spd{font-size:14px;font-weight:600;}
-  .dw-gust{font-size:10px;color:#ff7a59;}
+  .dw-pill{
+    display:inline-flex;align-items:center;gap:3px;
+    padding:3px 7px;border-radius:9px;
+    background:var(--wbg);border:1px solid var(--wbd);
+  }
+  .dw-col{display:flex;flex-direction:column;align-items:center;gap:2px;}
+  .dw-spd{font-size:14px;font-weight:700;}
+  .dw-gust{font-size:9.5px;color:#ff8a4c;letter-spacing:-0.1px;}
   .dw-dir{font-size:10px;color:var(--muted);min-width:24px;text-align:left;}
 
   /* ---------- daily ---------- */
@@ -295,7 +304,7 @@
   <div class="daily-list" id="dailyList"></div>
 
   <div class="status" id="statusMsg" style="display:none;"></div>
-  <footer>NO ADS · NO TRACKING · OPEN-METEO + RAINVIEWER · BUILD 2026-12-12.30</footer>
+  <footer>NO ADS · NO TRACKING · OPEN-METEO + RAINVIEWER · BUILD 2026-12-14.31</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -672,10 +681,11 @@ function windArrow(deg, size){
 // Colour-code by how much the wind actually matters.
 function windClass(kmh){
   const mph = kmh * 0.621371;
-  if(mph >= 32) return 'w-high';     // hard to work in / secure loose gear
-  if(mph >= 19) return 'w-mod';      // noticeable, whitecaps, top-off breezy
-  if(mph >= 9)  return 'w-light';
-  return 'w-calm';
+  if(mph >= 31) return 'w-strong';   // secure loose gear, no ladder work
+  if(mph >= 20) return 'w-windy';    // whitecaps, doors slam, top goes on
+  if(mph >= 12) return 'w-breezy';   // you feel it, hair moves, flags out
+  if(mph >= 5)  return 'w-light';    // pleasant
+  return 'w-calm';                   // still
 }
 
 function renderHourly(data){
@@ -706,7 +716,7 @@ function renderHourly(data){
       <div class="temp">${cToDisplay(data.hourly.temperature_2m[i])}°</div>
       <div class="pop mono">${data.hourly.precipitation_probability[i]}%</div>
       <div class="hr-wind ${windClass(data.hourly.wind_speed_10m?.[i] ?? 0)}">
-        ${windArrow(data.hourly.wind_direction_10m?.[i], 11)}
+        ${windArrow(data.hourly.wind_direction_10m?.[i], 10)}
         <span class="mono">${kmhToDisplay(data.hourly.wind_speed_10m?.[i] ?? 0)}</span>
       </div>
       ${gust > spd + 7 ? `<div class="hr-gust mono">G${kmhToDisplay(gust)}</div>` : ''}
@@ -743,10 +753,12 @@ function renderDaily(data){
         <div class="day-hi mono">${cToDisplay(hi)}°</div>
       </div>
       <div class="day-wind ${windClass(dSpd)}">
-        ${windArrow(dDir, 12)}
-        <div class="dw-nums">
-          <span class="dw-spd mono">${kmhToDisplay(dSpd)}</span>
-          ${dGust > dSpd + 7 ? `<span class="dw-gust mono">G${kmhToDisplay(dGust)}</span>` : ''}
+        <div class="dw-col">
+          <div class="dw-pill">
+            ${windArrow(dDir, 12)}
+            <span class="dw-spd mono">${kmhToDisplay(dSpd)}</span>
+          </div>
+          ${dGust > dSpd + 7 ? `<span class="dw-gust mono">gust ${kmhToDisplay(dGust)}</span>` : ''}
         </div>
         <div class="dw-dir mono">${windDirLabel(dDir)}</div>
       </div>
