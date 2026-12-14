@@ -200,7 +200,9 @@
     display:flex;align-items:center;gap:8px;padding:12px 2px;border-bottom:1px solid var(--line);
   }
   .day-row:last-child{border-bottom:none;}
-  .day-name{width:50px;font-size:15px;font-weight:600;flex-shrink:0;}
+  .day-name{width:50px;flex-shrink:0;line-height:1.2;}
+  .dn-day{font-size:15px;font-weight:600;}
+  .dn-date{font-size:11px;color:var(--muted);margin-top:1px;}
   .day-icon{width:32px;height:32px;flex-shrink:0;}
   .day-pop{width:36px;font-size:13px;color:var(--teal);flex-shrink:0;text-align:right;}
   .day-bar-wrap{flex:1;min-width:0;display:flex;align-items:center;gap:6px;}
@@ -304,7 +306,7 @@
   <div class="daily-list" id="dailyList"></div>
 
   <div class="status" id="statusMsg" style="display:none;"></div>
-  <footer>NO ADS · NO TRACKING · OPEN-METEO + RAINVIEWER · BUILD 2026-12-14.31</footer>
+  <footer>NO ADS · NO TRACKING · OPEN-METEO + RAINVIEWER · BUILD 2026-12-14.32</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -735,6 +737,9 @@ function renderDaily(data){
   for(let i=0;i<data.daily.time.length;i++){
     const d = new Date(data.daily.time[i]+'T12:00:00');
     const dayLabel = i===0 ? 'Today' : d.toLocaleDateString([], {weekday:'short'});
+    const mo = parseInt(data.daily.time[i].slice(5,7), 10);
+    const dy = parseInt(data.daily.time[i].slice(8,10), 10);
+    const dateLabel = `${mo}/${dy}`;
     const lo = allLows[i], hi = allHighs[i];
     const leftPct = ((lo-globalLo)/span)*100;
     const widthPct = ((hi-lo)/span)*100;
@@ -744,7 +749,10 @@ function renderDaily(data){
     const row = document.createElement('div');
     row.className='day-row';
     row.innerHTML = `
-      <div class="day-name">${dayLabel}</div>
+      <div class="day-name">
+        <div class="dn-day">${dayLabel}</div>
+        <div class="dn-date mono">${dateLabel}</div>
+      </div>
       ${weatherIcon(data.daily.weather_code[i], true, 28).replace('<svg ', '<svg class="day-icon" ')}
       <div class="day-pop mono">${data.daily.precipitation_probability_max[i]}%</div>
       <div class="day-bar-wrap">
