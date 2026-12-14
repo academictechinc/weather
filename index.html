@@ -113,6 +113,8 @@
   .unit-toggle button.active{background:var(--teal);color:#0b0d12;font-weight:600;}
 
   /* ---------- section headers ---------- */
+  .sec-flex{display:flex;align-items:baseline;justify-content:space-between;}
+  .sec-unit{font-size:11px;color:var(--line);font-weight:500;letter-spacing:0.3px;}
   .section-title{font-size:16px;font-weight:600;color:var(--muted);margin:22px 2px 8px;}
 
   /* ---------- radar ---------- */
@@ -153,24 +155,47 @@
   .hourly-scroll{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;}
   .hourly-scroll::-webkit-scrollbar{display:none;}
   .hour-card{
-    flex:0 0 auto;width:72px;background:var(--panel);border:1px solid var(--line);border-radius:14px;
-    padding:10px 0 12px;text-align:center;
+    flex:0 0 auto;width:78px;background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:10px 4px 11px;text-align:center;
   }
   .hour-card .t{font-size:13px;color:var(--muted);}
   .hour-card svg{width:30px;height:30px;margin:6px 0;}
   .hour-card .temp{font-size:17px;font-weight:600;}
   .hour-card .pop{font-size:12px;color:var(--teal);margin-top:3px;}
 
+  /* ---------- wind ---------- */
+  .wind-arrow{display:block;transform-origin:50% 50%;flex-shrink:0;}
+  .w-calm {color:var(--muted);}
+  .w-light{color:#8fb8c9;}
+  .w-mod  {color:var(--amber);}
+  .w-high {color:#ff7a59;}
+
+  .hr-wind{
+    display:flex;align-items:center;justify-content:center;gap:3px;
+    margin-top:7px;padding-top:6px;border-top:1px solid var(--line);
+    font-size:13px;font-weight:600;
+  }
+  .hr-gust{font-size:10.5px;color:#ff7a59;margin-top:1px;letter-spacing:-0.2px;}
+
+  .day-wind{
+    display:flex;align-items:center;gap:5px;flex-shrink:0;
+    min-width:74px;justify-content:flex-end;
+  }
+  .dw-nums{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;}
+  .dw-spd{font-size:14px;font-weight:600;}
+  .dw-gust{font-size:10px;color:#ff7a59;}
+  .dw-dir{font-size:10px;color:var(--muted);min-width:24px;text-align:left;}
+
   /* ---------- daily ---------- */
   .day-row{
-    display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:8px;padding:12px 2px;border-bottom:1px solid var(--line);
   }
   .day-row:last-child{border-bottom:none;}
   .day-name{width:50px;font-size:15px;font-weight:600;flex-shrink:0;}
   .day-icon{width:32px;height:32px;flex-shrink:0;}
-  .day-pop{width:40px;font-size:13px;color:var(--teal);flex-shrink:0;text-align:right;}
-  .day-bar-wrap{flex:1;display:flex;align-items:center;gap:8px;}
-  .day-lo,.day-hi{font-size:15px;width:34px;flex-shrink:0;}
+  .day-pop{width:36px;font-size:13px;color:var(--teal);flex-shrink:0;text-align:right;}
+  .day-bar-wrap{flex:1;min-width:0;display:flex;align-items:center;gap:6px;}
+  .day-lo,.day-hi{font-size:14px;width:30px;flex-shrink:0;}
   .day-lo{color:var(--muted);text-align:right;}
   .day-bar-track{flex:1;height:4px;background:var(--line);border-radius:4px;position:relative;}
   .day-bar-fill{position:absolute;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--teal),var(--amber));}
@@ -263,14 +288,14 @@
     <a id="radarLink" class="radar-foot" href="#" target="_blank" rel="noopener">Open full radar <b>&rarr;</b></a>
   </div>
 
-  <div class="section-title">Hourly</div>
+  <div class="section-title sec-flex">Hourly <span class="sec-unit mono" id="unitHintH">wind mph</span></div>
   <div class="hourly-scroll" id="hourlyScroll"></div>
 
-  <div class="section-title">10-Day Forecast</div>
+  <div class="section-title sec-flex">10-Day Forecast <span class="sec-unit mono" id="unitHintD">wind mph</span></div>
   <div class="daily-list" id="dailyList"></div>
 
   <div class="status" id="statusMsg" style="display:none;"></div>
-  <footer>NO ADS · NO TRACKING · OPEN-METEO + RAINVIEWER · BUILD 2026-09-05.29</footer>
+  <footer>NO ADS · NO TRACKING · OPEN-METEO + RAINVIEWER · BUILD 2026-12-12.30</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -492,8 +517,8 @@ async function loadLocation(lat, lon, label){
   try{
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}`+
       `&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day,precipitation`+
-      `&hourly=temperature_2m,precipitation_probability,weather_code,is_day`+
-      `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset`+
+      `&hourly=temperature_2m,precipitation_probability,weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m`+
+      `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant`+
       `&timezone=auto&forecast_days=10`;
     const res = await fetch(url);
     if(!res.ok) throw new Error('forecast fetch failed');
@@ -529,6 +554,9 @@ function render(data){
   if(window.setAmbient){
     window.setAmbient(c.weather_code, c.is_day === 1, c.temperature_2m);
   }
+  const wl = windUnitLabel();
+  const hh = document.getElementById('unitHintH'); if(hh) hh.textContent = 'wind ' + wl;
+  const hd = document.getElementById('unitHintD'); if(hd) hd.textContent = 'wind ' + wl;
   renderHourly(data);
   renderDaily(data);
 }
@@ -627,6 +655,29 @@ function renderSun(data){
   window.__wxSun = {rise:r, set:st, now, pct, isDay: now >= r && now <= st};
 }
 
+/* ============ wind helpers ============ */
+const COMPASS = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+function windDirLabel(deg){
+  if(deg == null || isNaN(deg)) return '';
+  return COMPASS[Math.round(((deg % 360) / 22.5)) % 16];
+}
+// Arrow points the way the wind is BLOWING TOWARD (meteorological deg is
+// the direction it comes FROM, so add 180).
+function windArrow(deg, size){
+  const r = ((deg ?? 0) + 180) % 360;
+  return `<svg class="wind-arrow" viewBox="0 0 24 24" width="${size}" height="${size}"
+    style="transform:rotate(${r}deg)"><path d="M12 3 L18 20 L12 16 L6 20 Z"
+    fill="currentColor"/></svg>`;
+}
+// Colour-code by how much the wind actually matters.
+function windClass(kmh){
+  const mph = kmh * 0.621371;
+  if(mph >= 32) return 'w-high';     // hard to work in / secure loose gear
+  if(mph >= 19) return 'w-mod';      // noticeable, whitecaps, top-off breezy
+  if(mph >= 9)  return 'w-light';
+  return 'w-calm';
+}
+
 function renderHourly(data){
   const wrap = document.getElementById('hourlyScroll');
   wrap.innerHTML='';
@@ -645,6 +696,8 @@ function renderHourly(data){
     const ampm = hh < 12 ? 'AM' : 'PM';
     const h12 = hh % 12 === 0 ? 12 : hh % 12;
     const label = i === startIdx ? 'Now' : `${h12} ${ampm}`;
+    const spd  = data.hourly.wind_speed_10m?.[i] ?? 0;
+    const gust = data.hourly.wind_gusts_10m?.[i] ?? 0;
     const card = document.createElement('div');
     card.className='hour-card';
     card.innerHTML = `
@@ -652,6 +705,11 @@ function renderHourly(data){
       ${weatherIcon(data.hourly.weather_code[i], data.hourly.is_day[i]===1, 26)}
       <div class="temp">${cToDisplay(data.hourly.temperature_2m[i])}°</div>
       <div class="pop mono">${data.hourly.precipitation_probability[i]}%</div>
+      <div class="hr-wind ${windClass(data.hourly.wind_speed_10m?.[i] ?? 0)}">
+        ${windArrow(data.hourly.wind_direction_10m?.[i], 11)}
+        <span class="mono">${kmhToDisplay(data.hourly.wind_speed_10m?.[i] ?? 0)}</span>
+      </div>
+      ${gust > spd + 7 ? `<div class="hr-gust mono">G${kmhToDisplay(gust)}</div>` : ''}
     `;
     wrap.appendChild(card);
   }
@@ -670,6 +728,9 @@ function renderDaily(data){
     const lo = allLows[i], hi = allHighs[i];
     const leftPct = ((lo-globalLo)/span)*100;
     const widthPct = ((hi-lo)/span)*100;
+    const dSpd  = data.daily.wind_speed_10m_max?.[i] ?? 0;
+    const dGust = data.daily.wind_gusts_10m_max?.[i] ?? 0;
+    const dDir  = data.daily.wind_direction_10m_dominant?.[i];
     const row = document.createElement('div');
     row.className='day-row';
     row.innerHTML = `
@@ -680,6 +741,14 @@ function renderDaily(data){
         <div class="day-lo mono">${cToDisplay(lo)}°</div>
         <div class="day-bar-track"><div class="day-bar-fill" style="left:${leftPct}%;width:${widthPct}%;"></div></div>
         <div class="day-hi mono">${cToDisplay(hi)}°</div>
+      </div>
+      <div class="day-wind ${windClass(dSpd)}">
+        ${windArrow(dDir, 12)}
+        <div class="dw-nums">
+          <span class="dw-spd mono">${kmhToDisplay(dSpd)}</span>
+          ${dGust > dSpd + 7 ? `<span class="dw-gust mono">G${kmhToDisplay(dGust)}</span>` : ''}
+        </div>
+        <div class="dw-dir mono">${windDirLabel(dDir)}</div>
       </div>
     `;
     list.appendChild(row);
